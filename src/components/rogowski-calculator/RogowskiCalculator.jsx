@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { useRogowskiLogic } from './useRogowskiLogic';
+import {
+  updateRogowskiInputs,
+  useRogowskiLogic
+} from './useRogowskiLogic';
 import RogowskiVisualizer from './RogowskiVisualizer';
 import './RogowskiCalculator.css';
 
@@ -8,17 +11,12 @@ const RogowskiCalculator = ({ onClose }) => {
   const [visualMode, setVisualMode] = useState('blueprint');
 
   const handleInputChange = (field, value) => {
-    // Si el valor es una cadena vacía, actualizamos el estado con una cadena vacía
-    if (value === "") {
-      setInputs(prev => ({ ...prev, [field]: "" }));
-      return;
-    }
-    // Si no, parseamos el valor. Si resulta NaN, usamos 0.
-    setInputs(prev => ({ ...prev, [field]: parseFloat(value) }));
+    setInputs((previous) => updateRogowskiInputs(previous, field, value, sensitivityMode));
   };
 
   const generateTextReport = () => {
     const date = new Date().toLocaleString();
+    const reportValue = (value) => value === '' || value === null || value === undefined ? 'sin definir' : value;
     let report = `=========================================\n`;
     report += `    REPORTE DE DISEÑO: BOBINA DE ROGOWSKI\n`;
     report += `=========================================\n`;
@@ -26,16 +24,18 @@ const RogowskiCalculator = ({ onClose }) => {
 
     report += `--- PARÁMETROS DE DISEÑO ---\n`;
     if (inputMode === 'diametro') {
-      report += `Diámetro del Toroide: ${inputs.d_bobina_mm || 0} mm\n`;
+      report += `Diámetro medio del toroide: ${reportValue(inputs.d_bobina_mm)} mm\n`;
+      report += `Longitud equivalente de tira: ${reportValue(inputs.longitud_tira_mm)} mm\n`;
     } else {
-      report += `Longitud de Tira: ${inputs.longitud_tira_mm || 0} mm\n`;
+      report += `Longitud de Tira: ${reportValue(inputs.longitud_tira_mm)} mm\n`;
+      report += `Diámetro medio equivalente: ${reportValue(inputs.d_bobina_mm)} mm\n`;
     }
 
     if (sensitivityMode === 'voltage_current') {
-      report += `Voltaje Ref: ${inputs.v_out_target_mv} mV\n`;
-      report += `Corriente Ref: ${inputs.i_rated} A\n`;
+      report += `Voltaje de referencia: ${inputs.v_out_target_mv} mV RMS\n`;
+      report += `Corriente de referencia: ${inputs.i_rated} A RMS\n`;
     } else {
-      report += `Sensibilidad: ${inputs.sensitivity_mv_a} mV/A\n`;
+      report += `Sensibilidad directa (mV RMS/A RMS a ${inputs.freq} Hz, antes del integrador): ${inputs.sensitivity_mv_a} mV/A\n`;
     }
     report += `Frecuencia: ${inputs.freq} Hz\n`;
 
@@ -107,7 +107,7 @@ const RogowskiCalculator = ({ onClose }) => {
             <button
               className={`toggle-btn ${inputMode === 'diametro' ? 'active' : ''}`}
               onClick={() => setInputMode('diametro')}
-            >Diámetro Toroide</button>
+            >Diámetro Medio</button>
             <button
               className={`toggle-btn ${inputMode === 'longitud' ? 'active' : ''}`}
               onClick={() => setInputMode('longitud')}
@@ -129,7 +129,7 @@ const RogowskiCalculator = ({ onClose }) => {
           {sensitivityMode === 'voltage_current' ? (
             <>
               <div className="control-group">
-                <label>Voltaje de Referencia (mV)</label>
+                <label>Voltaje de Referencia (mV RMS)</label>
                 <input
                   className="rogowski-input"
                   type="number"
@@ -140,7 +140,7 @@ const RogowskiCalculator = ({ onClose }) => {
               </div>
 
               <div className="control-group">
-                <label>Corriente de Referencia (A)</label>
+                <label>Corriente de Referencia (A RMS)</label>
                 <input
                   className="rogowski-input"
                   type="number"
@@ -152,7 +152,7 @@ const RogowskiCalculator = ({ onClose }) => {
             </>
           ) : (
             <div className="control-group">
-              <label>Sensibilidad (mV/A)</label>
+              <label>Sensibilidad directa (mV RMS/A RMS a {inputs.freq} Hz, antes del integrador)</label>
               <input
                 className="rogowski-input"
                 type="number"
@@ -191,23 +191,23 @@ const RogowskiCalculator = ({ onClose }) => {
 
           {inputMode === 'diametro' ? (
             <div className="control-group">
-              <label>Diámetro Toroide (mm)</label>
+              <label>Diámetro medio del toroide (mm)</label>
               <input
                 className="rogowski-input"
                 type="number"
                 inputMode="decimal"
-                value={inputs.d_bobina_mm || 0}
+                value={inputs.d_bobina_mm ?? ''}
                 onChange={(e) => handleInputChange('d_bobina_mm', e.target.value)}
               />
             </div>
           ) : (
             <div className="control-group">
-              <label>Longitud Tira (mm)</label>
+              <label>Longitud de tira (mm; equivale a π × diámetro medio)</label>
               <input
                 className="rogowski-input"
                 type="number"
                 inputMode="decimal"
-                value={inputs.longitud_tira_mm || 0}
+                value={inputs.longitud_tira_mm ?? ''}
                 onChange={(e) => handleInputChange('longitud_tira_mm', e.target.value)}
               />
             </div>

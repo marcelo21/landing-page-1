@@ -29,3 +29,7 @@ Thumbs.db
 
 # Misc
 *.log
+
+# Local Codex workflow
+/AGENTS.md
+/.codex/
