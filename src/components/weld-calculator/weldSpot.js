@@ -78,8 +78,8 @@ const sourceNearby = (series, label) => ({
   label,
 });
 
-/** Resolve an ordered two-sheet spot-weld stack using only compatible published series. */
-export function estimateSpot(thicknesses, materialKey) {
+/** Resolve an ordered two- or three-sheet spot-weld stack using compatible published series. */
+export function estimateSpot(thicknesses, materialKey, { allowThreeSheets = false } = {}) {
   if (!Array.isArray(thicknesses) || thicknesses.length < 2 || thicknesses.length > 3) {
     return unsupported('Entrada inválida: indique dos espesores y, opcionalmente, un tercer espesor igual a cero si no se usa.');
   }
@@ -88,7 +88,7 @@ export function estimateSpot(thicknesses, materialKey) {
     return unsupported('Entrada inválida: los dos primeros espesores deben ser positivos y el tercero debe ser cero o positivo.');
   }
   const stackOrderMm = [first, second, ...(third > 0 ? [third] : [])];
-  if (third > 0) {
+  if (third > 0 && !allowThreeSheets) {
     return unsupported(
       `Sin cobertura para tres chapas ordenadas ${stackOrderMm.join(' + ')} mm: los parámetros dependen del orden relativo y no hay una regla universal.`,
       {
@@ -106,7 +106,14 @@ export function estimateSpot(thicknesses, materialKey) {
     return unsupported(`Sin cobertura de referencia para el material ${materialKey}.`, { stackOrderMm });
   }
 
-  const thicknessBasisMm = Math.min(first, second);
+  const isThreeSheets = third > 0;
+  const minSheet = Math.min(...stackOrderMm);
+  const maxSheet = Math.max(...stackOrderMm);
+  // §3.2.3 pp. 128–129 (Fig. 15-3): virtual thickness for 3 sheets ≈ thin + 0.2 * thin
+  const thicknessBasisMm = isThreeSheets
+    ? Math.round((minSheet * 1.2) * 100) / 100
+    : minSheet;
+
   const resultSets = families.map((series) => ({ series, result: estimateFromSeries(series, thicknessBasisMm) }));
   const selected = resultSets.flatMap(({ series, result }) => result.options.map((option) => ({ series, option })));
   if (!selected.length) {
@@ -115,28 +122,60 @@ export function estimateSpot(thicknesses, materialKey) {
   }
 
   let missingFace = false;
-  const notes = [
-    'Para dos chapas de distinto espesor se usan los parámetros de la más delgada según §3.2.2 p.126.',
-    'Se conserva el orden de las chapas; el diámetro de cara corresponde a la chapa que toca cada electrodo. La tabla no define la orientación física de caras distintas, por lo que cualquier cara sin geometría compatible queda sin dato.',
-  ];
+  const ratio = maxSheet / minSheet;
+  const notes = isThreeSheets
+    ? [
+      `Unión de 3 chapas (${stackOrderMm.join(' + ')} mm) según §3.2.3 pp.128–129 (Fig. 15-3 / Fig. 17-3): espesor virtual base ${thicknessBasisMm} mm (1,2 × chapa más fina).`,
+      'Se aplican ajustes orientativos de derivación por triple interfaz: fuerza ×1,15 y corriente ×1,10; requiere validación en probeta.',
+      'Los electrodos contactan las chapas exteriores (cara 1 y cara 3).',
+    ]
+    : [
+      'Para dos chapas de distinto espesor se usan los parámetros de la más delgada según §3.2.2 p.126.',
+      'Se conserva el orden de las chapas; el diámetro de cara corresponde a la chapa que toca cada electrodo. La tabla no define la orientación física de caras distintas, por lo que cualquier cara sin geometría compatible queda sin dato.',
+    ];
+
+  const outerSecondThickness = isThreeSheets ? third : second;
+  const outerSecondFaceNumber = isThreeSheets ? 3 : 2;
+  const threeSheetWarnings = [];
+  if (isThreeSheets && ratio > 3) {
+    threeSheetWarnings.push(
+      `Relación de espesores ${ratio.toFixed(1)}:1 superior a 3:1 (§3.2.3 Fig. 17-3 p.129): alto riesgo de falta de penetración en la chapa fina o derivación excesiva.`,
+    );
+  }
+  if (isThreeSheets && second > first && second > third) {
+    threeSheetWarnings.push(
+      'Chapa más gruesa en el centro: verificar simetría térmica y penetración en ambas interfaces.',
+    );
+  }
+
   const options = selected.map(({ series, option }) => {
-    const firstFace = first === thicknessBasisMm
+    const firstFace = first === thicknessBasisMm && !isThreeSheets
       ? faceFromOption(1, first, option, series)
       : resolveFace(1, first, option.regime, series, families);
-    const secondFace = second === thicknessBasisMm
-      ? faceFromOption(2, second, option, series)
-      : resolveFace(2, second, option.regime, series, families);
+    const secondFace = outerSecondThickness === thicknessBasisMm && !isThreeSheets
+      ? faceFromOption(outerSecondFaceNumber, outerSecondThickness, option, series)
+      : resolveFace(outerSecondFaceNumber, outerSecondThickness, option.regime, series, families);
     if (firstFace.status === 'unavailable' || secondFace.status === 'unavailable') missingFace = true;
 
     const nugget = option.nugget ? {
       ...option.nugget,
       classification: nuggetClassification(series, option.nugget),
     } : undefined;
+
+    const currentKa = isThreeSheets ? Math.round(option.currentKa * 1.10 * 100) / 100 : option.currentKa;
+    const forceKn = isThreeSheets ? Math.round(option.forceKn * 1.15 * 100) / 100 : option.forceKn;
+
     return {
       ...option,
+      currentKa,
+      forceKn,
+      ...(isThreeSheets ? {
+        rule: `Regla orientativa 3 chapas (§3.2.3 pp.128–129): espesor virtual ${thicknessBasisMm} mm, corriente ×1,10 y fuerza ×1,15.`,
+        warnings: [...(option.warnings ?? []), ...threeSheetWarnings],
+      } : {}),
       ...(nugget ? { nugget } : {}),
       thicknessBasisMm,
-      stackOrderMm: [first, second],
+      stackOrderMm,
       faces: [firstFace, secondFace],
       conditions: series.conditions,
       notes,

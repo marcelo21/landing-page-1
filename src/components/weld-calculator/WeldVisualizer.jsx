@@ -10,7 +10,16 @@ import React from 'react';
  * @param {Object} projectionConfig - Configuración calculada de la proyección {h, d, etc.}
  * @returns {JSX.Element} Gráfico SVG interactivo
  */
-const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfig, estimate, hasEstimate = false, schematicOnly = false }) => {
+const WeldVisualizer = ({
+  mode,
+  thicknesses = [],
+  materialColor,
+  projectionConfig,
+  tuckerConfig,
+  estimate,
+  hasEstimate = false,
+  schematicOnly = false,
+}) => {
   // SVG ViewBox dimensions
   const width = 400;
   const height = 300;
@@ -307,9 +316,12 @@ const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfi
           <ellipse cx={centerX} cy={startY} rx={partWidth / 3} ry={5} fill="none" stroke="#e0af68" strokeWidth="3" />
         ) : (
           <g aria-label={`${projectionConfig.n_proy} proyecciones discretas`}>
-            {Array.from({ length: projectionConfig.n_proy === 4 ? 4 : 3 }).map((_, index, all) => {
-              const spacing = 24;
+            {Array.from({ length: Math.max(2, Math.min(4, Number(projectionConfig.n_proy) || 3)) }).map((_, index, all) => {
+              const spacing = all.length === 2 ? 34 : (all.length === 4 ? 18 : 24);
               const x = centerX + (index - ((all.length - 1) / 2)) * spacing;
+              if (projectionConfig.geo_proy === 'Alargada') {
+                return <rect key={index} x={x - 7} y={startY - 3} width={14} height={6} rx={3} fill="#e0af68" stroke="#8f6b32" strokeWidth="1" />;
+              }
               return <circle key={index} cx={x} cy={startY} r={4} fill="#e0af68" stroke="#8f6b32" strokeWidth="1" />;
             })}
           </g>
@@ -328,6 +340,92 @@ const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfi
     );
   };
 
+  const renderTucker = () => {
+    const tValue = Number.isFinite(thicknesses[0]) && thicknesses[0] > 0 ? thicknesses[0] : 1;
+    const sheetH = Math.max(10, Math.min(44, tValue * scale));
+    const sheetY = centerY + 32;
+    const studId = tuckerConfig?.studId ?? 'M6';
+    const diameterMm = studId.includes('8') ? 8 : (studId.includes('5') ? 5 : 6);
+    const studW = diameterMm * 3.2;
+    const flangeW = studW * 1.7;
+    const studH = 72;
+    const liftGap = 10;
+    const studBottomY = sheetY - liftGap;
+
+    return (
+      <g>
+        {/* Tucker Gun Chuck (top holder) */}
+        <rect x={centerX - studW * 0.9} y={studBottomY - studH - 28} width={studW * 1.8} height={34} rx="4" fill="url(#copperGradient)" stroke="#8B4513" strokeWidth="1" />
+
+        {/* Stud shaft */}
+        <rect x={centerX - studW / 2} y={studBottomY - studH} width={studW} height={studH - 8} rx="2" fill="url(#boltBodyGradient)" stroke="#333" strokeWidth="1" />
+
+        {/* Stud detail (T-head or threads) */}
+        {studId.startsWith('T') ? (
+          <rect x={centerX - studW * 1.1} y={studBottomY - studH} width={studW * 2.2} height={10} rx="2" fill="url(#steelGradientLight)" stroke="#333" strokeWidth="1" />
+        ) : (
+          Array.from({ length: 6 }).map((_, idx) => (
+            <line
+              key={idx}
+              x1={centerX - studW / 2}
+              y1={studBottomY - studH + 12 + idx * 8}
+              x2={centerX + studW / 2}
+              y2={studBottomY - studH + 15 + idx * 8}
+              stroke="rgba(0,0,0,0.35)"
+              strokeWidth="1"
+            />
+          ))
+        )}
+
+        {/* Welding Flange */}
+        <rect x={centerX - flangeW / 2} y={studBottomY - 10} width={flangeW} height={10} rx="2" fill="url(#steelGradientLight)" stroke="#333" strokeWidth="1" />
+
+        {/* Drawn Arc Plasma Glow */}
+        {hasEstimate && (
+          <g>
+            <ellipse cx={centerX} cy={sheetY - liftGap / 2} rx={flangeW * 0.6} ry={liftGap * 0.75} fill="#F58220" fillOpacity="0.35" />
+            <ellipse cx={centerX} cy={sheetY - liftGap / 2} rx={flangeW * 0.32} ry={liftGap * 0.45} fill="#ffdd57" fillOpacity="0.8" />
+          </g>
+        )}
+
+        {/* Base Sheet */}
+        <rect
+          x={centerX - 130}
+          y={sheetY}
+          width={260}
+          height={sheetH}
+          fill={materialColor}
+          stroke={strokeColor}
+          strokeWidth="1"
+          style={{ transition: 'all 0.3s ease' }}
+        />
+
+        {/* Weld Pool */}
+        {hasEstimate && (
+          <path
+            d={`M ${centerX - flangeW * 0.48} ${sheetY} Q ${centerX} ${sheetY + Math.min(sheetH * 0.8, 12)} ${centerX + flangeW * 0.48} ${sheetY} Z`}
+            fill="#F58220"
+            fillOpacity="0.6"
+          />
+        )}
+
+        {/* Lift arrow indicator */}
+        <line x1={centerX + flangeW / 2 + 18} y1={studBottomY} x2={centerX + flangeW / 2 + 18} y2={sheetY} stroke="#9ece6a" strokeWidth="2" />
+        <text x={centerX + flangeW / 2 + 24} y={sheetY - liftGap / 2 + 4} fill="#9ece6a" fontSize="11" fontWeight="600">
+          Lift {estimate?.liftMm ?? 1.2} mm
+        </text>
+
+        {/* Labels */}
+        <text x={centerX - 138} y={sheetY + sheetH / 2 + 4} textAnchor="end" fill="currentColor" fontSize="12">
+          {tValue}mm
+        </text>
+        <text x={centerX} y={studBottomY - studH - 36} textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="600">
+          Perno Tucker {studId} (Ø{diameterMm} mm)
+        </text>
+      </g>
+    );
+  };
+
   return (
     <svg
       width="100%"
@@ -336,9 +434,9 @@ const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfi
       preserveAspectRatio="xMidYMid meet"
       style={{ color: 'var(--text-color)' }}
       role="img"
-      aria-label={mode === 'spot' ? 'Esquema de chapas en el orden ingresado' : `Esquema ${projectionConfig.geo_proy === 'Anular' ? 'anular' : 'de proyecciones discretas'} de ${projectionConfig.tipo}`}
+      aria-label={mode === 'spot' ? 'Esquema de chapas en el orden ingresado' : (mode === 'tucker' ? `Esquema de soldadura Tucker ${tuckerConfig?.studId ?? ''}` : `Esquema ${projectionConfig.geo_proy === 'Anular' ? 'anular' : 'de proyecciones discretas'} de ${projectionConfig.tipo}`)}
     >
-      <title>{mode === 'spot' ? 'Esquema de soldadura por puntos' : 'Esquema de soldadura por proyección'}</title>
+      <title>{mode === 'spot' ? 'Esquema de soldadura por puntos' : (mode === 'tucker' ? 'Esquema de soldadura tipo Tucker' : 'Esquema de soldadura por proyección')}</title>
       <defs>
         <linearGradient id="copperGradient" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#8B4513" />
@@ -372,7 +470,7 @@ const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfi
       </pattern>
       <rect width="100%" height="100%" fill="url(#grid)" />
 
-      {mode === 'spot' ? renderSpot() : renderProjection()}
+      {mode === 'spot' ? renderSpot() : (mode === 'tucker' ? renderTucker() : renderProjection())}
     </svg>
   );
 };
