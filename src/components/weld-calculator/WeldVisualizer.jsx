@@ -10,7 +10,7 @@ import React from 'react';
  * @param {Object} projectionConfig - Configuración calculada de la proyección {h, d, etc.}
  * @returns {JSX.Element} Gráfico SVG interactivo
  */
-const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) => {
+const WeldVisualizer = ({ mode, thicknesses = [], materialColor, projectionConfig, estimate, hasEstimate = false, schematicOnly = false }) => {
   // SVG ViewBox dimensions
   const width = 400;
   const height = 300;
@@ -33,6 +33,13 @@ const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) 
   };
 
   const strokeColor = getStrokeColor(materialColor || '#333333');
+  const getTipWidth = (value) => {
+    const diameter = Array.isArray(value) ? (value[0] + value[1]) / 2 : value;
+    return typeof diameter === 'number' ? Math.max(20, Math.min(64, diameter * 6)) : 40;
+  };
+  const formatTip = (value) => Array.isArray(value)
+    ? `${value[0]}–${value[1]} mm`
+    : (typeof value === 'number' ? `${value} mm` : 'sin dato');
 
   const renderElectrode = (x, y, width, height, isTop) => {
     const tipHeight = 10;
@@ -81,20 +88,22 @@ const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) 
   };
 
   const renderSpot = () => {
-    const t1 = thicknesses[0] * scale;
-    const t2 = thicknesses[1] * scale;
-    const t3 = (thicknesses[2] || 0) * scale;
+    const values = [0, 1, 2].map((index) => Number.isFinite(thicknesses[index]) && thicknesses[index] > 0 ? thicknesses[index] : 0);
+    const t1 = values[0] * scale;
+    const t2 = values[1] * scale;
+    const t3 = values[2] * scale;
     const totalHeight = t1 + t2 + t3;
     const startY = centerY - (totalHeight / 2);
 
     // Electrodes
-    const electrodeWidth = 40;
+    const topElectrodeWidth = getTipWidth(estimate?.faces?.[0]?.electrodeTipMm);
+    const bottomElectrodeWidth = getTipWidth(estimate?.faces?.[1]?.electrodeTipMm);
     const electrodeHeight = 80;
 
     return (
       <g>
         {/* Top Electrode */}
-        {renderElectrode(centerX - electrodeWidth/2, startY - electrodeHeight, electrodeWidth, electrodeHeight, true)}
+        {renderElectrode(centerX - topElectrodeWidth/2, startY - electrodeHeight, topElectrodeWidth, electrodeHeight, true)}
         
         {/* Sheet 1 */}
         <rect 
@@ -135,40 +144,34 @@ const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) 
         )}
 
         {/* Nugget 1 (between 1 and 2) */}
-        <ellipse 
-          cx={centerX} 
-          cy={startY + t1} 
-          rx={15} 
-          ry={8} 
-          fill="url(#heatGradient)" 
-          style={{ opacity: 0.8 }}
-        />
+        {hasEstimate && <ellipse cx={centerX} cy={startY + t1} rx={15} ry={8} fill="none" stroke="#7aa2f7" strokeWidth="2" />}
 
         {/* Nugget 2 (between 2 and 3) */}
-        {t3 > 0 && (
+        {hasEstimate && t3 > 0 && (
           <ellipse 
             cx={centerX} 
             cy={startY + t1 + t2} 
             rx={15} 
             ry={8} 
-            fill="url(#heatGradient)" 
-            style={{ opacity: 0.8 }}
+            fill="none"
+            stroke="#7aa2f7"
+            strokeWidth="2"
           />
         )}
 
         {/* Bottom Electrode */}
-        {renderElectrode(centerX - electrodeWidth/2, startY + totalHeight, electrodeWidth, electrodeHeight, false)}
+        {renderElectrode(centerX - bottomElectrodeWidth/2, startY + totalHeight, bottomElectrodeWidth, electrodeHeight, false)}
 
         {/* Labels */}
         <text x={centerX - 110} y={startY + t1/2} textAnchor="end" fill="currentColor" fontSize="12">
-          {thicknesses[0]}mm
+          {values[0] > 0 ? `${values[0]}mm` : '—'}
         </text>
         <text x={centerX - 110} y={startY + t1 + t2/2} textAnchor="end" fill="currentColor" fontSize="12">
-          {thicknesses[1]}mm
+          {values[1] > 0 ? `${values[1]}mm` : '—'}
         </text>
         {t3 > 0 && (
           <text x={centerX - 110} y={startY + t1 + t2 + t3/2} textAnchor="end" fill="currentColor" fontSize="12">
-            {thicknesses[2]}mm
+            {values[2] > 0 ? `${values[2]}mm` : '—'}
           </text>
         )}
       </g>
@@ -176,11 +179,12 @@ const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) 
   };
 
   const renderProjection = () => {
-    const t_chapa = projectionConfig.t_chapa * scale;
+    const tValue = Number.isFinite(projectionConfig.t_chapa) ? projectionConfig.t_chapa : 0;
+    const t_chapa = schematicOnly ? 16 : tValue * scale;
     const startY = centerY;
 
     // Nut/Bolt dimensions
-    const mSize = parseInt(projectionConfig.rosca.replace('M', ''));
+    const mSize = schematicOnly ? 6 : parseInt(projectionConfig.rosca.replace('M', ''), 10);
     // Make them look a bit more realistic/stylized
     const partWidth = mSize * scale * 1.8; // Head width (across flats approx)
     const partHeight = mSize * scale * 0.8; // Head height
@@ -299,35 +303,43 @@ const WeldVisualizer = ({ mode, thicknesses, materialColor, projectionConfig }) 
           </g>
         )}
 
-        {/* Heat Zone */}
-        <ellipse 
-          cx={centerX} 
-          cy={startY} 
-          rx={partWidth/2.5} 
-          ry={4} 
-          fill="url(#heatGradient)" 
-          style={{ opacity: 0.8, mixBlendMode: 'screen' }}
-        />
+        {projectionConfig.geo_proy === 'Anular' ? (
+          <ellipse cx={centerX} cy={startY} rx={partWidth / 3} ry={5} fill="none" stroke="#e0af68" strokeWidth="3" />
+        ) : (
+          <g aria-label={`${projectionConfig.n_proy} proyecciones discretas`}>
+            {Array.from({ length: projectionConfig.n_proy === 4 ? 4 : 3 }).map((_, index, all) => {
+              const spacing = 24;
+              const x = centerX + (index - ((all.length - 1) / 2)) * spacing;
+              return <circle key={index} cx={x} cy={startY} r={4} fill="#e0af68" stroke="#8f6b32" strokeWidth="1" />;
+            })}
+          </g>
+        )}
 
         {/* Labels */}
-        <text x={centerX - 130} y={startY + t_chapa/2} textAnchor="end" fill="currentColor" fontSize="12">
-          {projectionConfig.t_chapa}mm
-        </text>
+        {!schematicOnly && (
+          <text x={centerX - 130} y={startY + t_chapa/2} textAnchor="end" fill="currentColor" fontSize="12">
+            {tValue > 0 ? `${tValue}mm` : 'Espesor sin ingresar'}
+          </text>
+        )}
         <text x={centerX} y={startY - partHeight - 10} textAnchor="middle" fill="currentColor" fontSize="12">
-          {projectionConfig.rosca} {projectionConfig.tipo}
+          {schematicOnly ? `${projectionConfig.tipo} anular` : `${projectionConfig.rosca} ${projectionConfig.tipo}`}
         </text>
       </g>
     );
   };
 
   return (
-    <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" style={{ color: 'var(--text-color)' }}>
+    <svg
+      width="100%"
+      height="100%"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ color: 'var(--text-color)' }}
+      role="img"
+      aria-label={mode === 'spot' ? 'Esquema de chapas en el orden ingresado' : `Esquema ${projectionConfig.geo_proy === 'Anular' ? 'anular' : 'de proyecciones discretas'} de ${projectionConfig.tipo}`}
+    >
+      <title>{mode === 'spot' ? 'Esquema de soldadura por puntos' : 'Esquema de soldadura por proyección'}</title>
       <defs>
-        <radialGradient id="heatGradient">
-          <stop offset="0%" stopColor="#ff4d4d" />
-          <stop offset="50%" stopColor="#ff9933" />
-          <stop offset="100%" stopColor="rgba(255, 153, 51, 0)" />
-        </radialGradient>
         <linearGradient id="copperGradient" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#8B4513" />
           <stop offset="20%" stopColor="#B87333" />

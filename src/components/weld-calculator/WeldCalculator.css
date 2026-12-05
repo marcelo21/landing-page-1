@@ -200,6 +200,8 @@
 .result-card.time::before { background: #bb9af7; }
 .result-card.energy::before { background: #7aa2f7; }
 .result-card.info::before { background: var(--accent-color); }
+.result-card.warning::before { background: #e0af68; }
+.result-card.supported::before { background: #9ece6a; }
 
 .result-label {
   font-size: 0.8rem;
@@ -234,6 +236,352 @@
 
 .result-subinfo strong {
   color: var(--text-color);
+}
+
+.numeric-control {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.numeric-control .weld-input {
+  min-width: 0;
+}
+
+.numeric-control > span {
+  color: var(--secondary-color);
+  font-size: 0.85rem;
+}
+
+.control-help,
+.visualizer-caption {
+  margin: 0.4rem 0 0;
+  color: var(--secondary-color);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.weld-select:focus-visible,
+.weld-input:focus-visible,
+.toggle-btn:focus-visible,
+.close-btn:focus-visible,
+.option-conditions summary:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.panel-header .result-material {
+  margin: 0.5rem 0 0;
+  color: var(--text-color);
+  font-size: 0.9rem;
+}
+
+.reference-option {
+  overflow-wrap: anywhere;
+}
+
+.option-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.option-heading h4,
+.result-card.warning h4 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 0.95rem;
+}
+
+.status-badge {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(158, 206, 106, 0.15);
+  color: #9ece6a;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.status-badge.interpolated {
+  background: rgba(122, 162, 247, 0.15);
+  color: #7aa2f7;
+}
+
+.option-basis,
+.option-anchors,
+.option-source,
+.option-rule,
+.option-warning,
+.option-note,
+.quality-result,
+.result-card.warning p,
+.result-card.supported p {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--secondary-color);
+}
+
+.option-metrics,
+.option-conditions dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.option-metrics > div,
+.option-conditions dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.option-metrics dt,
+.option-conditions dt {
+  color: var(--secondary-color);
+  font-size: 0.76rem;
+}
+
+.option-metrics dd,
+.option-conditions dd {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.face-results {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-left: 2px solid var(--primary-color);
+  background: rgba(128, 128, 128, 0.07);
+}
+
+.face-results p {
+  margin: 0.15rem 0;
+  color: var(--text-color);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.quality-result {
+  color: var(--text-color);
+}
+
+.option-conditions {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+}
+
+.option-conditions summary {
+  color: var(--primary-color);
+  cursor: pointer;
+}
+
+.option-conditions dl {
+  margin-top: 0.5rem;
+}
+
+.option-warning {
+  padding-left: 0.55rem;
+  border-left: 2px solid #e0af68;
+  color: #e0af68;
+}
+
+.option-rule {
+  color: var(--text-color);
+}
+
+.nearby-reference {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--secondary-color);
+  border-radius: 8px;
+  color: var(--text-color);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.nearby-reference p {
+  margin: 0.35rem 0 0;
+  color: var(--secondary-color);
+}
+
+.visualizer-caption {
+  text-align: center;
+}
+
+.weld-energy-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--secondary-color);
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.energy-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.energy-panel-heading h3 {
+  margin: 0;
+  color: var(--primary-color);
+  font-size: 0.95rem;
+}
+
+.energy-panel-heading span {
+  color: var(--secondary-color);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.energy-panel-note,
+.energy-panel-prompt,
+.energy-panel-error,
+.energy-timing-summary p {
+  margin: 0.55rem 0;
+  color: var(--secondary-color);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.energy-control {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.65rem;
+}
+
+.energy-control label {
+  color: var(--text-color);
+  font-size: 0.76rem;
+}
+
+.energy-control input,
+.energy-control select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--secondary-color);
+  border-radius: 6px;
+  background: var(--bg-light);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.energy-control input:focus-visible,
+.energy-control select:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.energy-input-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 0.65rem;
+}
+
+.energy-timing {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.energy-timing-summary p strong {
+  color: var(--text-color);
+}
+
+.energy-estimate {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  border-left: 3px solid #7aa2f7;
+  background: rgba(122, 162, 247, 0.09);
+}
+
+.energy-estimate > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--secondary-color);
+  font-size: 0.78rem;
+}
+
+.energy-estimate strong {
+  color: var(--text-color);
+}
+
+.weldability-card,
+.weld-option-list,
+.weld-source-details {
+  grid-column: 1 / -1;
+}
+
+.weldability-card label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.weldability-card input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0.45rem 0;
+  accent-color: var(--primary-color, #ff8a24);
+}
+
+.weldability-card .weld-select {
+  margin-top: 0.25rem;
+}
+
+.control-group .annular-confirmation {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  justify-content: flex-start;
+  align-items: flex-start;
+  font-size: 0.88rem;
+}
+
+.annular-confirmation input {
+  margin-top: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.weldability-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.weldability-card p,
+.weld-source-details p {
+  margin: 0.55rem 0;
+  font-size: 0.88rem;
+}
+
+.weld-option-list,
+.weld-source-details {
+  margin: 0 0 0.85rem;
+}
+
+.weld-option-list > summary,
+.weld-source-details > summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+}
+
+.energy-panel-error {
+  color: #f7768e;
 }
 
 /* Visualizer Stroke */
@@ -302,6 +650,10 @@
     gap: 0.5rem;
   }
 
+  .weld-energy-panel {
+    grid-column: 1 / -1;
+  }
+
   .panel-header {
     grid-column: 1 / -1;
     margin-bottom: 0.5rem;
@@ -313,6 +665,11 @@
   }
 
   .result-card.info {
+    grid-column: 1 / -1;
+  }
+
+  .reference-option,
+  .weld-panel.right > .result-card {
     grid-column: 1 / -1;
   }
 
