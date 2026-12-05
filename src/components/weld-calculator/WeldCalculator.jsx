@@ -79,9 +79,14 @@ const sourceLine = (option) => {
 
 const ReferenceOption = ({ option, index }) => {
   const conditions = Object.entries(option.conditions ?? {}).filter(([, value]) => value !== undefined);
-  const statusLabel = option.rule
-    ? (option.status === 'interpolated' ? 'Derivada · interpolada' : 'Derivada')
-    : (option.status === 'interpolated' ? 'Interpolada' : 'Publicada');
+  const statusLabel = option.status === 'extrapolated'
+    ? 'Extrapolada · Torquímetro'
+    : (option.rule
+      ? (option.status === 'interpolated' ? 'Derivada · interpolada' : 'Derivada')
+      : (option.status === 'interpolated' ? 'Interpolada' : 'Publicada'));
+  const badgeClass = option.status === 'extrapolated'
+    ? 'extrapolated'
+    : (option.status === 'interpolated' ? 'interpolated' : '');
   const nuggetValue = Number.isFinite(option.nugget?.meanMm)
     ? `${formatNumber(option.nugget.meanMm)} mm`
     : (Number.isFinite(option.nugget?.min) && Number.isFinite(option.nugget?.max)
@@ -92,7 +97,7 @@ const ReferenceOption = ({ option, index }) => {
     <article className="result-card reference-option" aria-label={`Alternativa ${index + 1}`}>
       <div className="option-heading">
         <h4>{option.regime ? `Régimen ${option.regime}` : `Alternativa ${index + 1}`}</h4>
-        <span className={`status-badge ${option.status === 'interpolated' ? 'interpolated' : ''}`}>
+        <span className={`status-badge ${badgeClass}`}>
           {statusLabel}
         </span>
       </div>
@@ -216,6 +221,7 @@ const WeldCalculator = ({ onClose }) => {
   const [windowSelection, setWindowSelection] = useState(null);
   const [annularDiameter, setAnnularDiameter] = useState('');
   const [confirmedAnnularProfile, setConfirmedAnnularProfile] = useState(false);
+  const [customTorqueNm, setCustomTorqueNm] = useState('');
 
   const {
     mode, setMode,
@@ -224,6 +230,7 @@ const WeldCalculator = ({ onClose }) => {
     spotThicknessDrafts, updateSpotThickness,
     projectionConfig, updateProjectionConfig, usesAnnularGuide,
     tuckerConfig, updateTuckerConfig,
+    allowExtrapolation, setAllowExtrapolation,
     results, MATERIALS, PROJECTION_THREADS, TUCKER_STUDS,
   } = useWeldLogic();
 
@@ -743,7 +750,7 @@ const WeldCalculator = ({ onClose }) => {
             </div>
           )}
 
-          {/* Alerts / Single-Sheet Quick Switch */}
+          {/* Alerts / Single-Sheet Quick Switch / Controlled Extrapolation Opt-In */}
           {results.reason && (
             <div className={`result-card ${resultTone}`} role={results.options.length ? 'status' : 'alert'}>
               {!results.options.length && <h4>{annular ? 'Sin parámetros tabulados' : 'Aviso de configuración'}</h4>}
@@ -754,7 +761,60 @@ const WeldCalculator = ({ onClose }) => {
                   <button type="button" className="quick-btn" onClick={() => changeMode('projection')}>Ir a Proyección</button>
                 </div>
               )}
+              {results.canExtrapolate && (
+                <div className="extrapolation-optin">
+                  <p className="control-help">
+                    Espesor dentro del límite físico de extrapolación ({formatNumber(results.extrapolationLimitsMm[0])}–{formatNumber(results.extrapolationLimitsMm[1])} mm). No se garantiza arrancamiento destructivo de botón; validar por torquímetro.
+                  </p>
+                  <button
+                    type="button"
+                    className="quick-btn extrap-btn"
+                    onClick={() => setAllowExtrapolation(true)}
+                  >
+                    Habilitar extrapolación (criterio torquímetro)
+                  </button>
+                </div>
+              )}
             </div>
+          )}
+
+          {/* Torque-Criterion Validation Card when Extrapolated */}
+          {activeOption?.status === 'extrapolated' && activeOption.extrapolation && (
+            <section className="result-card torque-validation-card" aria-label="Validación por torquímetro">
+              <div className="option-heading">
+                <h4>Validación por Torquímetro</h4>
+                <button
+                  type="button"
+                  className="link-reset-btn"
+                  onClick={() => setAllowExtrapolation(false)}
+                >
+                  Desactivar extrapolación
+                </button>
+              </div>
+              <p className="control-help">
+                Extrapolado desde {formatNumber(activeOption.extrapolation.fromThicknessMm)} mm (rango físico permitido: {formatNumber(activeOption.extrapolation.limitsMm[0])}–{formatNumber(activeOption.extrapolation.limitsMm[1])} mm). Aprobar solo si supera el torque mínimo sin rotación.
+              </p>
+              {activeOption.extrapolation.torqueRefNm && (
+                <div className="torque-ref-row">
+                  <span>Torque orientativo ({projectionConfig.rosca}):</span>
+                  <strong>
+                    ≥ {formatNumber(activeOption.extrapolation.torqueRefNm.minNm)} N·m (típ. {formatNumber(activeOption.extrapolation.torqueRefNm.typicalNm)} N·m)
+                  </strong>
+                </div>
+              )}
+              <div className="energy-control">
+                <label htmlFor="custom-torque-nm">Torque objetivo de planta (N·m, opcional)</label>
+                <input
+                  id="custom-torque-nm"
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  placeholder={activeOption.extrapolation.torqueRefNm ? `Ej. ${activeOption.extrapolation.torqueRefNm.minNm}` : 'Ingresar N·m'}
+                  value={customTorqueNm}
+                  onChange={(e) => setCustomTorqueNm(e.target.value)}
+                />
+              </div>
+            </section>
           )}
 
           {/* Published Galvanized Graph Control (when applicable in non-expert mode) */}

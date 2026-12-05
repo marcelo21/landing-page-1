@@ -60,3 +60,58 @@ test('Machine table includes all 22 models from PDF and recommends compatible tr
   assert.ok(rec.matches.every((m) => m.application === 'pedestal' && m.compatible));
   assert.ok(rec.dutyCyclePct > 0);
 });
+
+
+test('Projection controlled extrapolation saturates force on thick sheets, warns CuW & torque, and respects physical limits', () => {
+  // Without allowExtrapolation, M6 on 2.0 mm is rejected but signals canExtrapolate
+  const strict = estimateProjection(
+    { rosca: 'M6', tipo: 'Tuerca', geo_proy: 'Esférica', t_chapa: 2.0, n_proy: 3 },
+    '1',
+    { allowExtended: true },
+  );
+  assert.equal(strict.options.length, 0);
+  assert.equal(strict.canExtrapolate, true);
+  assert.deepEqual(strict.extrapolationLimitsMm, [0.5, 2.5]);
+
+  // With allowExtrapolation, M6 on 2.0 mm extrapolates with saturated force <= 1.15 * 7.0 kN
+  const extrapUp = estimateProjection(
+    { rosca: 'M6', tipo: 'Tuerca', geo_proy: 'Esférica', t_chapa: 2.0, n_proy: 3 },
+    '1',
+    { allowExtended: true, allowExtrapolation: true },
+  );
+  assert.equal(extrapUp.options.length, 1);
+  const [optUp] = extrapUp.options;
+  assert.equal(optUp.status, 'extrapolated');
+  assert.ok(optUp.forceKn > 7.0 && optUp.forceKn <= 7.0 * 1.15);
+  assert.ok(optUp.currentKa > 14.2 && optUp.currentKa <= 14.2 * 1.28);
+  assert.equal(optUp.extrapolation.torqueRefNm.minNm, 11);
+  assert.ok(optUp.warnings.some((w) => w.includes('torquímetro')));
+  assert.ok(optUp.warnings.some((w) => w.includes('CuW')));
+
+  // Lower extrapolation (M6 on 0.55 mm)
+  const extrapDown = estimateProjection(
+    { rosca: 'M6', tipo: 'Tuerca', geo_proy: 'Esférica', t_chapa: 0.55, n_proy: 3 },
+    '1',
+    { allowExtended: true, allowExtrapolation: true },
+  );
+  assert.equal(extrapDown.options.length, 1);
+  assert.equal(extrapDown.options[0].status, 'extrapolated');
+  assert.ok(extrapDown.options[0].warnings.some((w) => w.includes('perforación')));
+
+  // Hard physical limits are rejected even with allowExtrapolation: true
+  const tooThick = estimateProjection(
+    { rosca: 'M6', tipo: 'Tuerca', geo_proy: 'Esférica', t_chapa: 3.5, n_proy: 3 },
+    '1',
+    { allowExtended: true, allowExtrapolation: true },
+  );
+  assert.equal(tooThick.options.length, 0);
+  assert.match(tooThick.reason, /límite físico de extrapolación/);
+
+  const tooThin = estimateProjection(
+    { rosca: 'M6', tipo: 'Tuerca', geo_proy: 'Esférica', t_chapa: 0.3, n_proy: 3 },
+    '1',
+    { allowExtended: true, allowExtrapolation: true },
+  );
+  assert.equal(tooThin.options.length, 0);
+  assert.match(tooThin.reason, /límite físico de extrapolación/);
+});

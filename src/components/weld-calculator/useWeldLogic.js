@@ -35,6 +35,7 @@ export const useWeldLogic = () => {
     studId: 'M6',
     t_chapa: '1.0',
   });
+  const [allowExtrapolation, setAllowExtrapolation] = useState(false);
 
   const updateSpotThickness = (index, value) => {
     setSpotThicknessDrafts((current) => current.map((draft, draftIndex) => (
@@ -85,7 +86,11 @@ export const useWeldLogic = () => {
       ? { options: [] }
       : projectionThickness === null
         ? { options: [], reason: 'Complete el espesor con un número válido para consultar la referencia.' }
-        : estimateProjection({ ...projectionConfig, t_chapa: projectionThickness }, materialKey, { allowExtended: true });
+        : estimateProjection(
+          { ...projectionConfig, t_chapa: projectionThickness },
+          materialKey,
+          { allowExtended: true, allowExtrapolation },
+        );
     results = {
       ...result,
       materialName: MATERIALS[materialKey]?.name ?? 'Material desconocido',
@@ -119,6 +124,8 @@ export const useWeldLogic = () => {
     updateProjectionConfig,
     tuckerConfig,
     updateTuckerConfig,
+    allowExtrapolation,
+    setAllowExtrapolation,
     results,
     MATERIALS,
     PROJECTION_THREADS,

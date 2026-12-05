@@ -112,7 +112,9 @@ export function buildWeldabilityModel({
     }
 
     const k = i0 * i0 * t0;
-    const bandHalf = mode === 'projection' ? 0.11 : 0.13;
+    const bandHalf = option.status === 'extrapolated'
+      ? 0.09
+      : (mode === 'projection' ? 0.11 : 0.13);
     lowerAt = (t) => Math.sqrt(k / t) * (1 - bandHalf);
     upperAt = (t) => Math.sqrt(k / t) * (1 + bandHalf);
   }

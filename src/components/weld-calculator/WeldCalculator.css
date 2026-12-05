@@ -1007,3 +1007,55 @@
     grid-column: 1 / -1;
   }
 }
+
+
+/* === Controlled Extrapolation & Torque Validation === */
+.status-badge.extrapolated {
+  background: rgba(224, 175, 104, 0.2);
+  color: #e0af68;
+}
+
+.extrapolation-optin {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(128, 128, 128, 0.3);
+}
+
+.extrap-btn {
+  margin-top: 0.5rem;
+  width: 100%;
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--white);
+}
+
+.torque-validation-card::before {
+  background: #e0af68;
+}
+
+.torque-ref-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(224, 175, 104, 0.12);
+  font-size: 0.76rem;
+  color: var(--text-color);
+}
+
+.link-reset-btn {
+  border: none;
+  background: transparent;
+  color: var(--secondary-color);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link-reset-btn:hover {
+  color: var(--primary-color);
+}
