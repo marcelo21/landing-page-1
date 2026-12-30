@@ -1,19 +1,75 @@
 .ctaSection {
-    background-color: var(--primary-color);
-    color: var(--white);
-    text-align: center;
-    padding: 80px 20px;
+  padding: clamp(64px, 8vw, 110px) 0;
+  border-bottom: 1px solid var(--border-hairline);
 }
 
-.ctaSection h2 {
-    color: var(--white);
+.ctaCard {
+  position: relative;
+  border-radius: 22px;
+  padding: clamp(32px, 5vw, 64px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
 }
 
-.btnCta {
-    background-color: var(--white);
-    color: #333;
+.ctaGlow {
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 104, 31, 0.2), rgba(14, 165, 233, 0.08) 45%, transparent 70%);
+  filter: blur(28px);
+  pointer-events: none;
 }
 
-.btnCta:hover {
-    background-color: #f0f0f0;
+.ctaContent {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.ctaContent h2 {
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  line-height: 1.08;
+}
+
+.ctaContent h2 span {
+  color: var(--femas-orange);
+}
+
+.ctaContent p {
+  font-size: 1.04rem;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+.ctaContent p strong {
+  color: var(--text-strong);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.locationMeta {
+  margin-top: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--text-subtle);
 }

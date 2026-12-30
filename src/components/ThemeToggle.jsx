@@ -1,29 +1,18 @@
-/**
- * ThemeToggle
- * @description Componente que permite cambiar entre tema claro y oscuro
- * Persiste la preferencia en localStorage y actualiza el atributo data-theme del documento
- * @returns {JSX.Element} Botón con ícono de sol/luna
- */
 import React, { useState, useEffect } from 'react';
+import { Sun, Moon } from 'lucide-react';
 import styles from './ThemeToggle.module.css';
 
 const ThemeToggle = () => {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
 
-  /**
-   * Carga el tema guardado en localStorage al montar el componente
-   */
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = localStorage.getItem('theme') || 'dark';
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
   }, []);
 
-  /**
-   * Alterna entre tema claro y oscuro y persiste la preferencia
-   */
   const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
     document.documentElement.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
@@ -31,17 +20,13 @@ const ThemeToggle = () => {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       className={styles.themeToggleBtn}
-      aria-label="Cambiar tema"
-      title={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'}
+      aria-label={theme === 'dark' ? 'Activar modo plano claro' : 'Activar modo oscuro industrial'}
+      title={theme === 'dark' ? 'Modo Plano Claro (CAD)' : 'Modo Oscuro Industrial'}
     >
-      <img
-        src={theme === 'light' ? '/moon-svgrepo-com.svg' : '/sun-svgrepo-com.svg'}
-        alt={theme === 'light' ? 'Modo Oscuro' : 'Modo Claro'}
-        width="24"
-        height="24"
-      />
+      {theme === 'dark' ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
     </button>
   );
 };

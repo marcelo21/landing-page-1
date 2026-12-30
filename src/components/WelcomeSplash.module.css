@@ -1,0 +1,146 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.isDissolving {
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.centerStage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.isDissolving .centerStage {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+.logoBox {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cubeSvg {
+  filter: drop-shadow(0 0 26px rgba(236, 104, 31, 0.34));
+}
+
+.logoAssemble :global(.femas-cube-face) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.logoAssemble :global(.femas-face-top) {
+  animation: faceInTop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.logoAssemble :global(.femas-face-left) {
+  animation: faceInLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.logoAssemble :global(.femas-face-right) {
+  animation: faceInRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.logoDissolve :global(.femas-cube-face) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.logoDissolve :global(.femas-face-top) {
+  animation: faceOutTop 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.logoDissolve :global(.femas-face-left) {
+  animation: faceOutLeft 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.logoDissolve :global(.femas-face-right) {
+  animation: faceOutRight 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  animation: wordmarkIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.wordmark strong {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: var(--text-strong);
+}
+
+.wordmark span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: #f18a17;
+}
+
+@keyframes faceInTop {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes faceInLeft {
+  from { opacity: 0; transform: translate(-6px, 5px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes faceInRight {
+  from { opacity: 0; transform: translate(6px, 5px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes faceOutTop {
+  from { opacity: 1; transform: translate(0, 0); }
+  to { opacity: 0; transform: translate(0, -10px); }
+}
+
+@keyframes faceOutLeft {
+  from { opacity: 1; transform: translate(0, 0); }
+  to { opacity: 0; transform: translate(-9px, 6px); }
+}
+
+@keyframes faceOutRight {
+  from { opacity: 1; transform: translate(0, 0); }
+  to { opacity: 0; transform: translate(9px, 6px); }
+}
+
+@keyframes wordmarkIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

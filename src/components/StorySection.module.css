@@ -1,0 +1,321 @@
+.storySection {
+  padding: var(--padding-section);
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sectionHeader {
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+
+.sectionHeader h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  margin: 14px 0 16px;
+  line-height: 1.08;
+}
+
+.sectionHeader h2 span {
+  color: var(--femas-orange);
+}
+
+.sectionHeader p {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.chapterTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.chapterTab {
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.25s ease, transform 0.2s ease, background-color 0.25s ease;
+}
+
+.chapterTab:hover {
+  transform: translateY(-2px);
+}
+
+.chapterTabActive {
+  background: var(--bg-elevated);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.tabCoord {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.chapterTab strong {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+.narrativeCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chapterCard {
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  opacity: 0.68;
+  cursor: pointer;
+  transition:
+    opacity 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s var(--ease-industrial),
+    box-shadow 0.3s ease;
+}
+
+.chapterCard:hover {
+  opacity: 0.92;
+}
+
+.chapterCardActive {
+  opacity: 1;
+  box-shadow: var(--shadow-card);
+  transform: translateX(4px);
+}
+
+.chapterTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.chapterBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.coordTag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-hairline);
+}
+
+.chapterCard h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.chapterLead {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.detailList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detailList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+.detailList li span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+.chapterAction {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.chapterAction:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Sticky Visual Stage */
+.stageCol {
+  position: relative;
+  height: 100%;
+}
+
+.stickyStage {
+  position: sticky;
+  top: calc(var(--nav-height) + 28px);
+}
+
+.stageCard {
+  border-radius: 18px;
+  background: #0b0e14;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+.stageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+
+.stageMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stageDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.stageCoord {
+  color: #cbd5e1;
+}
+
+.stageGraphic {
+  padding: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.03), transparent 72%);
+}
+
+.stageSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.stageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.stageFooter small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.stageFooter strong {
+  font-size: 0.92rem;
+}
+
+.progressDots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progressDot {
+  width: 24px;
+  height: 4px;
+  border-radius: 99px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: background-color 0.25s ease, width 0.25s ease;
+}
+
+.progressDotActive {
+  width: 36px;
+}
+
+@media (max-width: 1024px) {
+  .chapterTabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .storyGrid {
+    grid-template-columns: 1fr;
+  }
+  .stageCol {
+    order: -1;
+  }
+  .stickyStage {
+    position: relative;
+    top: 0;
+  }
+  .chapterCard {
+    opacity: 1;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .chapterTabs {
+    grid-template-columns: 1fr;
+  }
+  .chapterCard {
+    padding: 22px;
+  }
+}

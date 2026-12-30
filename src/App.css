@@ -1,86 +1,284 @@
-/* ============================================
-   VARIABLES DE TEMA (CSS Custom Properties)
-   ============================================ */
+/* ============================================================================
+   FEMAS TECNOLOGÍA INDUSTRIAL — Design System (Industrial Dark-Tech + Swiss CAD)
+   Preserves legacy variables for embedded engineering calculators & modals.
+   ============================================================================ */
 
 :root {
-  --primary-color: #F58220;
-  /* Naranja corporativo (Logo) */
-  --secondary-color: #555555;
-  /* Gris metálico (Logo) */
-  --accent-color: #FFC107;
-  /* Amarillo/Dorado (Detalle logo) */
-  --bg-light: #f9f9f9;
+  /* Brand palette */
+  --femas-orange: #ec681f;
+  --femas-amber: #f18a17;
+  --femas-gold: #fbbc07;
+  --studio-blue: #0ea5e9;
+  --studio-blue-soft: rgba(14, 165, 233, 0.14);
+  --electrical-emerald: #10b981;
+  --electrical-emerald-soft: rgba(16, 185, 129, 0.14);
+  --telemetry-green: #00ff9d;
+  --telemetry-cyan: #22d3ee;
+
+  /* Light Mode (Swiss Engineering / Blueprint CAD) */
+  --primary-color: #ec681f;
+  --secondary-color: #334155;
+  --accent-color: #f59e0b;
+  --bg-body: #f4f4f0;
+  --bg-light: #eaeae4;
   --bg-surface: #ffffff;
-  --bg-body: #ffffff;
-  --text-color: #333;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(244, 244, 240, 0.82);
+  --bg-code: #0f131a;
+  --text-color: #111318;
+  --text-strong: #090b0f;
+  --text-muted: #525c6e;
+  --text-subtle: #64748b;
+  --border-hairline: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --grid-line: rgba(15, 23, 42, 0.055);
+  --surface-glow: rgba(236, 104, 31, 0.08);
+  --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
   --white: #ffffff;
-  --padding-section: 80px 20px;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Layout */
+  --container-max: 1240px;
+  --nav-height: 72px;
+  --padding-section: clamp(72px, 10vw, 128px) 24px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --ease-industrial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme='dark'] {
-  --primary-color: #F58220;
-  --secondary-color: #cccccc;
-  --bg-light: #1a1a1a;
-  --bg-surface: #242424;
-  --bg-body: #121212;
-  --text-color: #e0e0e0;
+  --primary-color: #ec681f;
+  --secondary-color: #cbd5e1;
+  --accent-color: #fbbc07;
+  --bg-body: #090a0d;
+  --bg-light: #0e1016;
+  --bg-surface: #13161e;
+  --bg-elevated: #191d28;
+  --bg-glass: rgba(9, 10, 13, 0.78);
+  --bg-code: #080a0f;
+  --text-color: #d8dee9;
+  --text-strong: #f8fafc;
+  --text-muted: #8b96aa;
+  --text-subtle: #647084;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --surface-glow: rgba(236, 104, 31, 0.14);
+  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.65);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-body);
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
 body {
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   color: var(--text-color);
   background-color: var(--bg-body);
   line-height: 1.6;
-  transition: background-color 0.3s, color 0.3s;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s var(--ease-industrial), color 0.35s var(--ease-industrial);
 }
 
-/* Utilidades */
+::selection {
+  background: rgba(236, 104, 31, 0.3);
+  color: var(--text-strong);
+}
+
+/* Global engineering grid backdrop utility */
+.tech-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
 .container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
+/* Typography utilities */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--text-strong);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.mono-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--femas-amber);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reusable buttons */
 .btn {
-  display: inline-block;
-  padding: 12px 30px;
-  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
-  font-weight: bold;
-  transition: background 0.3s;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
+  transition:
+    transform 0.22s var(--ease-industrial),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 .btn-primary {
-  background-color: var(--primary-color);
-  color: var(--white);
+  background: linear-gradient(135deg, var(--femas-orange), #d95712);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(236, 104, 31, 0.28);
 }
 
 .btn-primary:hover {
-  background-color: #d16000;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(236, 104, 31, 0.42);
 }
 
-h2 {
-  font-size: 2.5rem;
-  color: var(--secondary-color);
-  margin-bottom: 1rem;
-  text-align: center;
+.btn-ghost {
+  background: transparent;
+  color: var(--text-strong);
+  border-color: var(--border-strong);
 }
 
-p.section-desc {
-  text-align: center;
-  max-width: 700px;
-  margin: 0 auto 3rem auto;
-  font-size: 1.1rem;
+.btn-ghost:hover {
+  border-color: var(--femas-orange);
+  background: rgba(236, 104, 31, 0.08);
+  transform: translateY(-2px);
 }
 
-/* ============================================
-   COMPONENTES Y SECCIONES
-   ============================================ */
+.btn-studio {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.28);
+}
+
+.btn-studio:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(14, 165, 233, 0.42);
+}
+
+.btn-electrical {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+}
+
+.btn-electrical:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.42);
+}
+
+/* Status indicator dot */
+.status-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--telemetry-green);
+  box-shadow: 0 0 10px var(--telemetry-green);
+  display: inline-block;
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-body);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--femas-orange);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .status-pulse {
+    animation: none;
+  }
+}

@@ -1,0 +1,227 @@
+.suiteSection {
+  padding: var(--padding-section);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.header {
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.header h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  margin: 14px 0 16px;
+}
+
+.header h2 span {
+  background: linear-gradient(95deg, var(--studio-blue), var(--electrical-emerald));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header p {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.syncBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.syncNodeBlue {
+  color: var(--studio-blue);
+  font-weight: 600;
+}
+
+.syncNodeGreen {
+  color: var(--electrical-emerald);
+  font-weight: 600;
+}
+
+.syncBridge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.productCard {
+  position: relative;
+  border-radius: 20px;
+  padding: 32px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-industrial), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.productCard:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+.studioCard:hover {
+  border-color: rgba(14, 165, 233, 0.55);
+}
+
+.electricalCard:hover {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.cardGlowStudio,
+.cardGlowElectrical {
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(28px);
+}
+
+.cardGlowStudio {
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.18), transparent 70%);
+}
+
+.cardGlowElectrical {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+}
+
+.cardTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.productIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.productIdentity h3 {
+  font-size: 1.55rem;
+  margin-top: 2px;
+}
+
+.kickerStudio,
+.kickerElectrical {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.kickerStudio { color: var(--studio-blue); }
+.kickerElectrical { color: var(--electrical-emerald); }
+
+.indexTag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-subtle);
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-hairline);
+}
+
+.productDesc {
+  position: relative;
+  z-index: 2;
+  color: var(--text-muted);
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.productDesc strong {
+  color: var(--text-strong);
+}
+
+.featurePills {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.featurePills span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-color);
+}
+
+.highlights {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text-color);
+}
+
+.studioCard .highlights svg {
+  color: var(--studio-blue);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.electricalCard .highlights svg {
+  color: var(--electrical-emerald);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.cardFooter {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+@media (max-width: 960px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+  .productCard {
+    padding: 24px;
+  }
+}
